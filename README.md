@@ -44,7 +44,13 @@ Put this before `</body>` in the layouts of your public pages, and in the one pe
 <x-lararex-script />
 ```
 
-It loads AffiliateRex's script, which keeps the affiliate's click in a cookie of yours called `arex`. In the EU that cookie needs consent, so by default a small notice asks for it, in English, Spanish, Catalan or Portuguese, and only to a visitor who arrives from an affiliate's link. Nothing is kept until they accept, so somebody who loads another page without answering is not remembered. With `wire:navigate` the page is not loaded again, and the notice stays until they answer.
+It loads AffiliateRex's script, which keeps the affiliate's click in a cookie of yours called `arex`. In the EU that cookie needs consent, so by default a small notice asks for it, in English, Spanish, Catalan or Portuguese, and only to a visitor who arrives from an affiliate's link:
+
+- **They accept:** the cookie remembers the affiliate until the attribution window ends.
+- **They do not answer:** nothing is kept in the browser. The notice and the affiliate go with them from page to page, the affiliate in the page's address, so a signup in that visit still counts.
+- **They decline:** the affiliate leaves the address and nothing counts.
+
+The address travels as the referrer, so a `Referrer-Policy` of `no-referrer`, `origin` or `strict-origin` would lose it; the browsers' default is fine.
 
 `consent` in `config/lararex.php` changes that:
 
@@ -72,7 +78,15 @@ use EduLazaro\Lararex\Facades\Lararex;
 Lararex::signup($organization);
 ```
 
-Pass whoever pays: the user, or the organization if that is your billable model. It reads the cookie by itself and does nothing when no affiliate brought them. It never throws, so a signup cannot fail because of it.
+Pass whoever pays: the user, or the organization if that is your billable model. It finds out by itself who brought them and does nothing when no affiliate did. It never throws, so a signup cannot fail because of it.
+
+If people can also sign in on another site, such as Google, call `Lararex::hold()` before sending them there. It keeps the affiliate of somebody who has not answered the notice in the session until they come back:
+
+```php
+Lararex::hold();
+
+return Socialite::driver('google')->redirect();
+```
 
 If you ask new customers whether somebody recommended you, pass what they typed. An affiliate's coupon works, and so does the code of their link:
 

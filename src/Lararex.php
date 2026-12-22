@@ -4,12 +4,12 @@ namespace EduLazaro\Lararex;
 
 use AffiliateRex\AffiliateRexClient;
 use AffiliateRex\Transport;
-use AffiliateRex\Visitor;
 use Closure;
 use EduLazaro\Lararex\Jobs\ReportPayment;
 use EduLazaro\Lararex\Jobs\ReportRefund;
 use EduLazaro\Lararex\Jobs\ReportSignup;
 use EduLazaro\Lararex\Models\Referral;
+use EduLazaro\Lararex\Support\Visit;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Model;
@@ -36,7 +36,8 @@ class Lararex
 
     /**
      * A customer has just signed up. Call it once, where the account is created: it reads who
-     * brought them from the visitor's cookie, and does nothing when nobody did.
+     * brought them from the visitor's cookie, or from the page's address when they have not
+     * answered the notice, and does nothing when nobody did.
      *
      * It never throws: a signup must not fail because of the affiliate program.
      *
@@ -49,11 +50,17 @@ class Lararex
                 return null;
             }
 
-            $visitor = $this->visitor();
+            $visit = Visit::of($this->app->make('request'));
             $coupon = trim((string) $coupon);
             $coupon = $coupon === '' || mb_strlen($coupon) > 40 ? null : $coupon;
 
-            if ($visitor === null && $coupon === null) {
+            // A direct link without a click: its code counts as one they typed.
+            if ($visit !== null && $visit->click === null) {
+                $coupon ??= $visit->code;
+                $visit = null;
+            }
+
+            if ($visit === null && $coupon === null) {
                 return null;
             }
 
@@ -62,8 +69,8 @@ class Lararex
                 'customer_id' => (string) $customer->getKey(),
             ], [
                 'external_id' => method_exists($customer, 'affiliateId') ? $customer->affiliateId() : (string) $customer->getKey(),
-                'click' => $visitor?->click,
-                'code' => $visitor?->code,
+                'click' => $visit?->click,
+                'code' => $visit?->code,
                 'coupon' => $coupon,
             ]);
 
@@ -73,6 +80,15 @@ class Lararex
 
             return $referral;
         });
+    }
+
+    /**
+     * The visitor is about to leave for another site to sign in, as with Google: call it before
+     * that redirect, so that signup() still knows who brought them when they come back.
+     */
+    public function hold(): void
+    {
+        rescue(fn () => Visit::hold($this->app->make('request')));
     }
 
     /**
@@ -165,10 +181,5 @@ class Lararex
     public function dispatch(object $job): void
     {
         rescue(fn () => $this->app->make(Dispatcher::class)->dispatch($job));
-    }
-
-    private function visitor(): ?Visitor
-    {
-        return Visitor::fromCookies([Visitor::COOKIE => $this->app->make('request')->cookies->all()[Visitor::COOKIE] ?? null]);
     }
 }

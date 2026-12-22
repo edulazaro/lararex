@@ -1,7 +1,9 @@
 {{--
     AffiliateRex's script and, with consent 'ask', a notice that only shows to a visitor who arrives
     from an affiliate's link and has not answered yet. The page is the same for everybody, so it can
-    be cached. With Livewire's wire:navigate the notice stays (x-persist) until they answer.
+    be cached. The notice stays from page to page until they answer (x-persist with Livewire's
+    wire:navigate), and so does the affiliate, in the address of each page: nothing is kept in the
+    browser before they accept. Lararex::signup() reads it there too.
 
     Any element with data-lararex-consent="no" withdraws the consent and deletes the cookie: put one
     in your cookie policy.
@@ -35,7 +37,28 @@
     <script data-navigate-once {{ $attributes->only('nonce') }}>
         (function (window, document) {
             var KEY = 'lararex-consent';
+            var NAMES = ['aff', 'aff_click', 'sub'];
             var answer = null;
+
+            // The affiliate in an address of this site, or null.
+            function affiliateIn(address) {
+                try { var url = new URL(address); } catch (e) { return null; }
+                if (url.origin !== location.origin || !url.searchParams.get('aff')) return null;
+
+                return NAMES.filter(function (name) { return url.searchParams.get(name); })
+                    .map(function (name) { return [name, url.searchParams.get(name)]; });
+            }
+
+            // Writes the affiliate in this page's address, or takes it out with null.
+            function address(affiliate) {
+                var url = new URL(location.href);
+                if (!affiliate === !url.searchParams.get('aff')) return;
+
+                if (affiliate) affiliate.forEach(function (pair) { url.searchParams.set(pair[0], pair[1]); });
+                else NAMES.forEach(function (name) { url.searchParams.delete(name); });
+
+                history.replaceState(history.state, '', url);
+            }
 
             window.arex = window.arex || function () { (window.arex.q = window.arex.q || []).push(arguments); };
 
@@ -49,15 +72,23 @@
                 answer = button.getAttribute('data-lararex-consent') === 'yes' ? 'yes' : 'no';
                 try { localStorage.setItem(KEY, answer); } catch (e) {}
                 window.arex('consent', answer === 'yes');
+                if (answer === 'no') address(null);
 
                 var notice = document.getElementById('lararex-notice');
                 if (notice) notice.hidden = true;
             });
 
+            // The page they come from has it in its address, also after a redirect.
+            var affiliate = affiliateIn(location.href) || affiliateIn(document.referrer);
+
             if (answer === 'yes') {
                 window.arex('consent', true);
-            } else if (answer !== 'no' && new URLSearchParams(location.search).get('aff')) {
+            } else if (answer === 'no') {
+                address(null);
+            } else if (affiliate) {
+                address(affiliate);
                 document.getElementById('lararex-notice').hidden = false;
+                document.addEventListener('livewire:navigated', function () { if (!answer) address(affiliate); });
             }
         })(window, document);
     </script>
