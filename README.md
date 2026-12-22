@@ -44,13 +44,13 @@ Put this before `</body>` in the layouts of your public pages, and in the one pe
 <x-lararex-script />
 ```
 
-It loads AffiliateRex's script, which keeps the affiliate's click in a cookie of yours called `arex`. In the EU that cookie needs consent, so by default a small notice asks for it, in English, Spanish, Catalan or Portuguese, and only to a visitor who arrives from an affiliate's link. Somebody who leaves that first page without answering is not remembered.
+It loads AffiliateRex's script, which keeps the affiliate's click in a cookie of yours called `arex`. In the EU that cookie needs consent, so by default a small notice asks for it, in English, Spanish, Catalan or Portuguese, and only to a visitor who arrives from an affiliate's link. Nothing is kept until they accept, so somebody who loads another page without answering is not remembered. With `wire:navigate` the page is not loaded again, and the notice stays until they answer.
 
 `consent` in `config/lararex.php` changes that:
 
 | Value | What happens |
 |---|---|
-| `ask` | The notice asks. Set `policy_url` to link your cookie policy from it. |
+| `ask` | The notice asks. Link your cookie policy from it with `policy_url`, or with `<x-lararex-script :policy="route('cookies')" />` if its address depends on the language. |
 | `required` | Your own banner asks, and calls `arex('consent', true)` when they accept. |
 | `none` | Nobody is asked. Only where the law allows it. |
 

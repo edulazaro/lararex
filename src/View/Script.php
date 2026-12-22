@@ -9,7 +9,8 @@ use Illuminate\View\Component;
 /** <x-lararex-script />: AffiliateRex's script and, when it has to ask, the consent notice. */
 class Script extends Component
 {
-    public function __construct(private readonly Lararex $lararex)
+    /** @param  string|null  $policy  The cookie policy's address, when it depends on the page's language. */
+    public function __construct(private readonly Lararex $lararex, private readonly ?string $policy = null)
     {
     }
 
@@ -20,12 +21,14 @@ class Script extends Component
 
     public function render(): View
     {
+        $policy = $this->policy ?? config('lararex.policy_url');
+
         return view('lararex::script', [
             'source' => rtrim((string) config('lararex.url'), '/').'/arex.js',
             // Anything that is not a clear 'none' asks first.
             'waits' => config('lararex.consent') !== 'none',
             'asks' => ! in_array(config('lararex.consent'), ['none', 'required'], true),
-            'policy' => filled(config('lararex.policy_url')) ? url(config('lararex.policy_url')) : null,
+            'policy' => filled($policy) ? url($policy) : null,
         ]);
     }
 }

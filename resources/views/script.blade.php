@@ -1,7 +1,7 @@
 {{--
     AffiliateRex's script and, with consent 'ask', a notice that only shows to a visitor who arrives
     from an affiliate's link and has not answered yet. The page is the same for everybody, so it can
-    be cached.
+    be cached. With Livewire's wire:navigate the notice stays (x-persist) until they answer.
 
     Any element with data-lararex-consent="no" withdraws the consent and deletes the cookie: put one
     in your cookie policy.
@@ -22,7 +22,7 @@
         .lararex-notice button:hover { background: var(--_text); color: var(--_bg); }
         .lararex-notice a { margin-left: auto; color: var(--_muted); text-decoration: underline; }
     </style>
-    <div id="lararex-notice" class="lararex-notice" role="region" aria-label="{{ __('lararex::lararex.title') }}" hidden>
+    <div id="lararex-notice" x-persist="lararex-notice" class="lararex-notice" role="region" aria-label="{{ __('lararex::lararex.title') }}" hidden>
         <p>{{ __('lararex::lararex.message') }}</p>
         <div class="lararex-notice__actions">
             <button type="button" data-lararex-consent="no">{{ __('lararex::lararex.decline') }}</button>

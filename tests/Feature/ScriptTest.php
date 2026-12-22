@@ -20,6 +20,15 @@ class ScriptTest extends TestCase
         $this->assertStringContainsString('An affiliate brought you here', $html);
     }
 
+    public function test_a_page_can_bring_its_own_policy(): void
+    {
+        config(['lararex.policy_url' => '/cookies']);
+        $html = Blade::render('<x-lararex-script :policy="$policy" />', ['policy' => 'https://shop.test/es/cookies']);
+
+        $this->assertStringContainsString('href="https://shop.test/es/cookies"', $html);
+        $this->assertStringNotContainsString('policy=', $html);
+    }
+
     public function test_consent_by_the_sites_own_banner_or_none(): void
     {
         config(['lararex.consent' => 'required']);

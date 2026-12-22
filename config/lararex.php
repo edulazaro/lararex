@@ -35,7 +35,8 @@ return [
 
     'consent' => 'ask',
 
-    // The address of your cookie policy, linked from the notice. A path or a full URL.
+    // The address of your cookie policy, linked from the notice: a path or a full URL. When it
+    // changes with the language, pass it in the page: <x-lararex-script :policy="route('cookies')" />
     'policy_url' => null,
 
     /*
