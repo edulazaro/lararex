@@ -1,0 +1,67 @@
+{
+    "name": "edulazaro/lararex",
+    "description": "Run an AffiliateRex affiliate program from Laravel: signups, Stripe payments and refunds reported through your queue.",
+    "keywords": [
+        "laravel",
+        "affiliate",
+        "affiliate-program",
+        "referral",
+        "commission",
+        "cashier",
+        "stripe",
+        "affiliaterex"
+    ],
+    "license": "MIT",
+    "type": "library",
+    "require": {
+        "php": ">=8.2",
+        "edulazaro/affiliaterex-sdk": "^1.0",
+        "illuminate/bus": ">=12.0",
+        "illuminate/console": ">=12.0",
+        "illuminate/cookie": ">=12.0",
+        "illuminate/database": ">=12.0",
+        "illuminate/http": ">=12.0",
+        "illuminate/queue": ">=12.0",
+        "illuminate/support": ">=12.0",
+        "illuminate/view": ">=12.0"
+    },
+    "require-dev": {
+        "laravel/cashier": "^16.0",
+        "orchestra/testbench": "^10.0|^11.0",
+        "phpunit/phpunit": "^11.0|^12.0"
+    },
+    "suggest": {
+        "laravel/cashier": "Payments and refunds are then reported from Stripe's webhooks (^16.0)."
+    },
+    "conflict": {
+        "laravel/cashier": "<16.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "EduLazaro\\Lararex\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "EduLazaro\\Lararex\\Tests\\": "tests/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Edu Lazaro",
+            "email": "edu@edulazaro.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [
+                "EduLazaro\\Lararex\\LararexServiceProvider"
+            ],
+            "aliases": {
+                "Lararex": "EduLazaro\\Lararex\\Facades\\Lararex"
+            }
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
